@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<meta name="theme-color" content="#4C5D3A">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>ফিল্ড লগ — দৈনন্দিন খাতা</title>
+<style>
+  :root{
+    --paper:#E7DEC4;
+    --paper-card:#F3ECD4;
+    --paper-card-2:#EDE4C6;
+    --ink:#2A2E22;
+    --ink-soft:#5B5E4E;
+    --moss:#4C5D3A;
+    --moss-dark:#38452B;
+    --ochre:#B8863C;
+    --rust:#9B4B3B;
+    --line:#C7B98F;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(76,93,58,0.05), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(155,75,59,0.04), transparent 45%);
+    color:var(--ink);
+    font-family:'Kalpurush','Noto Sans Bengali',sans-serif;
+    min-height:100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    background:var(--paper);
+    box-shadow:0 0 40px rgba(0,0,0,0.08);
+  }
+  header.topbar{
+    padding:22px 20px 14px;
+    border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:10;
+    background:var(--paper);
+  }
+  .brand{
+    display:flex; align-items:baseline; justify-content:space-between;
+  }
+  .brand h1{
+    font-family:'Kalpurush',serif;
+    font-weight:700;
+    font-size:32px;
+    margin:0;
+    color:var(--moss-dark);
+    letter-spacing:0.3px;
+  }
+  .brand .date{
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+    color:var(--ink-soft);
+    text-align:right;
+    line-height:1.3;
+  }
+  .subtitle{
+    font-size:15px;
+    color:var(--ink-soft);
+    margin-top:4px;
+    font-style:italic;
+  }
+  nav.tabs{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding:12px 20px 0;
+    scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none;}
+  .tab-btn{
+    flex:0 0 auto;
+    background:transparent;
+    border:none;
+    font-family:'Kalpurush','Noto Sans Bengali',sans-serif;
+    font-size:18px;
+    font-weight:600;
+    color:var(--ink-soft);
+    padding:8px 4px 12px;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+    white-space:nowrap;
+  }
+  .tab-btn.active{
+    color:var(--moss-dark);
+    border-bottom-color:var(--ochre);
+  }
+  main{
+    flex:1;
+    padding:18px 18px 100px;
+  }
+  .section-title{
+    font-family:'Kalpurush',serif;
+    font-weight:600;
+    font-size:20px;
+    color:var(--moss-dark);
+    margin:22px 0 10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .section-title:first-child{margin-top:0;}
+  .section-title::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:repeating-linear-gradient(to right, var(--line) 0 4px, transparent 4px 8px);
+  }
+  .card{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:4px 12px;
+  }
+  .item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .item:last-child{border-bottom:none;}
+  .stamp{
+    flex:0 0 auto;
+    width:30px; height:30px;
+    border-radius:50%;
+    border:2px solid var(--moss);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    background:transparent;
+    color:var(--paper-card);
+    font-size:17px;
+    transition:all .15s ease;
+  }
+  .stamp.done{
+    background:var(--moss);
+    color:var(--paper-card);
+  }
+  .item-text{
+    flex:1;
+    font-size:19px;
+    line-height:1.4;
+    word-break:break-word;
+  }
+  .item.done .item-text{
+    color:var(--ink-soft);
+    text-decoration:line-through;
+    text-decoration-color:var(--ink-soft);
+  }
+  .item-meta{
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+    color:var(--ink-soft);
+    flex:0 0 auto;
+  }
+  .del-btn{
+    flex:0 0 auto;
+    background:none; border:none;
+    color:var(--rust);
+    font-size:20px;
+    cursor:pointer;
+    padding:2px 4px;
+    opacity:0.6;
+  }
+  .empty{
+    padding:16px 4px;
+    font-size:17px;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+  .add-row{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+  }
+  .add-row input, .add-row select{
+    font-family:'Kalpurush','Noto Sans Bengali',sans-serif;
+    font-size:18px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:var(--paper-card-2);
+    color:var(--ink);
+    flex:1;
+    min-width:0;
+  }
+  .add-row input:focus, .add-row select:focus{
+    outline:2px solid var(--ochre);
+    outline-offset:1px;
+  }
+  .add-btn{
+    flex:0 0 auto;
+    background:var(--moss);
+    color:var(--paper-card);
+    border:none;
+    border-radius:3px;
+    padding:0 16px;
+    font-size:26px;
+    line-height:1;
+    cursor:pointer;
+    font-family:'Kalpurush','Noto Sans Bengali',sans-serif;
+  }
+  .add-btn:active{background:var(--moss-dark);}
+  .routine-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .routine-row:last-child{border-bottom:none;}
+  .routine-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:15px;
+    color:var(--ochre);
+    width:16px;
+    flex:0 0 auto;
+  }
+  .routine-row input{
+    flex:1;
+    border:none;
+    background:transparent;
+    font-family:'Kalpurush','Noto Sans Bengali',sans-serif;
+    font-size:19px;
+    color:var(--ink);
+    padding:4px 2px;
+    border-bottom:1px solid transparent;
+  }
+  .routine-row input:focus{
+    outline:none;
+    border-bottom:1px solid var(--ochre);
+  }
+  .today-summary{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .stat-card{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:12px 14px;
+    cursor:pointer;
+  }
+  .stat-card .n{
+    font-family:'Kalpurush',serif;
+    font-weight:700;
+    font-size:28px;
+    color:var(--moss-dark);
+  }
+  .stat-card .l{
+    font-size:15px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .chan-tabs{
+    display:flex; gap:6px; margin-bottom:10px;
+  }
+  .chan-pill{
+    font-size:16px;
+    font-weight:600;
+    padding:6px 12px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:var(--paper-card-2);
+    color:var(--ink-soft);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .chan-pill.active{
+    background:var(--moss);
+    border-color:var(--moss);
+    color:var(--paper-card);
+  }
+  .goal-tabs{
+    display:flex; gap:8px; margin-bottom:12px;
+  }
+  .goal-pill{
+    flex:1;
+    text-align:center;
+    font-size:17px;
+    font-weight:600;
+    padding:8px;
+    border-radius:3px;
+    border:1px solid var(--line);
+    background:var(--paper-card-2);
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .goal-pill.active{
+    background:var(--ochre);
+    border-color:var(--ochre);
+    color:#fff;
+  }
+  .save-indicator{
+    position:fixed;
+    bottom:14px; left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--moss-dark);
+    color:var(--paper-card);
+    font-size:13px;
+    padding:6px 14px;
+    border-radius:20px;
+    opacity:0;
+    transition:all .25s ease;
+    pointer-events:none;
+    max-width:440px;
+  }
+  .save-indicator.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+  .loading{
+    display:flex; align-items:center; justify-content:center;
+    height:60vh; color:var(--ink-soft); font-size:15px;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="loading" id="loading">খাতা খোলা হচ্ছে...</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'fieldlog-data';
+const CHANNELS = ['EPOCHMAKING','Wildlifeviddoc','Sonic Solace'];
+const TABS = [
+  {id:'today', label:'আজ'},
+  {id:'school', label:'স্কুল'},
+  {id:'shopping', label:'বাজার'},
+  {id:'health', label:'স্বাস্থ্য'},
+  {id:'youtube', label:'ইউটিউব'},
+  {id:'notes', label:'নোট ও আইডিয়া'},
+  {id:'goals', label:'লক্ষ্য'},
+];
+
+function defaultState(){
+  return {
+    activeTab:'today',
+    activeChannel:CHANNELS[0],
+    activeGoalTab:'short',
+    routine: Array.from({length:5}, ()=>({subject:''})),
+    schoolReminders: [],
+    shopping: [],
+    meditation: [],
+    exercise: [],
+    youtube: {
+      'EPOCHMAKING': [],
+      'Wildlifeviddoc': [],
+      'Sonic Solace': []
+    },
+    todayTasks: [],
+    dated: [],
+    notes: [],
+    ideas: [],
+    goalsShort: [],
+    goalsLong: []
+  };
+}
+
+let state = defaultState();
+let saveTimer = null;
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+function banglaDigits(str){
+  const map = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+  return String(str).replace(/[0-9]/g, d=>map[d]);
+}
+
+function todayLabel(){
+  const months = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  const days = ['রবি','সোম','মঙ্গল','বুধ','বৃহস্পতি','শুক্র','শনি'];
+  const d = new Date();
+  return `${days[d.getDay()]}বার, ${banglaDigits(d.getDate())} ${months[d.getMonth()]} ${banglaDigits(d.getFullYear())}`;
+}
+function shortDate(){
+  const d = new Date();
+  return banglaDigits(d.getDate())+'/'+banglaDigits(d.getMonth()+1);
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      state = Object.assign(defaultState(), parsed);
+    }
+  }catch(e){
+    // storage unavailable or corrupted, keep defaults
+  }
+  document.getElementById('loading').remove();
+  render();
+}
+
+function scheduleSave(){
+  const ind = document.getElementById('save-ind');
+  if(ind) ind.classList.remove('show');
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    const el = document.getElementById('save-ind');
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if(el){
+        el.textContent = 'সংরক্ষিত হয়েছে (এই ফোনেই)';
+        el.classList.add('show');
+        setTimeout(()=>el.classList.remove('show'), 1200);
+      }
+    }catch(e){
+      if(el){
+        el.textContent = 'সংরক্ষণ ব্যর্থ হয়েছে';
+        el.classList.add('show');
+      }
+    }
+  }, 400);
+}
+
+function setTab(id){
+  state.activeTab = id;
+  render();
+}
+
+function toggleDone(list, id){
+  const it = list.find(x=>x.id===id);
+  if(it){ it.done = !it.done; render(); scheduleSave(); }
+}
+function removeItem(list, id){
+  const idx = list.findIndex(x=>x.id===id);
+  if(idx>-1){ list.splice(idx,1); render(); scheduleSave(); }
+}
+function addItem(list, text, extra){
+  if(!text || !text.trim()) return;
+  list.push(Object.assign({id:uid(), text:text.trim(), done:false, date:shortDate()}, extra||{}));
+  render();
+  scheduleSave();
+}
+
+function renderSimpleList(list, opts){
+  opts = opts||{};
+  if(list.length===0){
+    return `<div class="empty">${opts.emptyText||'এখনও কিছু যোগ করা হয়নি'}</div>`;
+  }
+  return list.map(it=>`
+    <div class="item ${it.done?'done':''}">
+      <div class="stamp ${it.done?'done':''}" onclick="window.__toggle('${opts.listKey}','${it.id}')">${it.done?'✓':''}</div>
+      <div class="item-text">${escapeHtml(it.text)}</div>
+      ${it.date?`<div class="item-meta">${it.date}</div>`:''}
+      <button class="del-btn" onclick="window.__remove('${opts.listKey}','${it.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// registry so inline onclick can reach nested lists by key path
+function getList(key){
+  if(key.startsWith('youtube.')) return state.youtube[key.split('.')[1]];
+  return state[key];
+}
+window.__toggle = (key,id)=>toggleDone(getList(key), id);
+window.__remove = (key,id)=>removeItem(getList(key), id);
+window.__add = (key, inputId, extra)=>{
+  const input = document.getElementById(inputId);
+  addItem(getList(key), input.value, extra);
+  input.value='';
+  input.focus();
+};
+
+function renderAddRow(key, inputId, placeholder){
+  return `
+    <div class="add-row">
+      <input id="${inputId}" type="text" placeholder="${placeholder}" onkeydown="if(event.key==='Enter'){window.__add('${key}','${inputId}')}">
+      <button class="add-btn" onclick="window.__add('${key}','${inputId}')">+</button>
+    </div>
+  `;
+}
+
+function isoToday(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function banglaDateLabel(iso){
+  const months = ['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্ট','অক্টো','নভে','ডিসে'];
+  const [y,m,day] = iso.split('-').map(Number);
+  return banglaDigits(day)+' '+months[m-1];
+}
+function renderDatedList(){
+  const list = state.dated.slice().sort((a,b)=> a.date.localeCompare(b.date));
+  if(list.length===0){
+    return `<div class="empty">কোনো তারিখ-ভিত্তিক কাজ যোগ করা হয়নি</div>`;
+  }
+  const today = isoToday();
+  return list.map(it=>{
+    let tag='', tagColor='var(--ink-soft)';
+    if(!it.done){
+      if(it.date < today){ tag='পার হয়ে গেছে'; tagColor='var(--rust)'; }
+      else if(it.date === today){ tag='আজ'; tagColor='var(--rust)'; }
+      else{
+        const diff = Math.round((new Date(it.date)-new Date(today))/86400000);
+        tag = `${banglaDigits(diff)} দিন বাকি`;
+      }
+    }
+    return `
+      <div class="item ${it.done?'done':''}">
+        <div class="stamp ${it.done?'done':''}" onclick="window.__toggleDated('${it.id}')">${it.done?'✓':''}</div>
+        <div class="item-text">${escapeHtml(it.text)}<br><span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:${tagColor}">${banglaDateLabel(it.date)}${tag?' · '+tag:''}</span></div>
+        <button class="del-btn" onclick="window.__removeDated('${it.id}')">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+window.__addDated = ()=>{
+  const t = document.getElementById('add-dated-text');
+  const d = document.getElementById('add-dated-date');
+  if(!t.value.trim() || !d.value) return;
+  state.dated.push({id:uid(), text:t.value.trim(), date:d.value, done:false});
+  t.value=''; d.value='';
+  render();
+  scheduleSave();
+};
+window.__toggleDated = (id)=>{
+  const it = state.dated.find(x=>x.id===id);
+  if(it){ it.done=!it.done; render(); scheduleSave(); }
+};
+window.__removeDated = (id)=>{
+  const idx = state.dated.findIndex(x=>x.id===id);
+  if(idx>-1){ state.dated.splice(idx,1); render(); scheduleSave(); }
+};
+
+function renderToday(){
+  const pending = {
+    school: state.schoolReminders.filter(x=>!x.done).length,
+    shopping: state.shopping.filter(x=>!x.done).length,
+    youtube: CHANNELS.reduce((s,c)=>s+state.youtube[c].filter(x=>!x.done).length,0),
+    goals: state.goalsShort.filter(x=>!x.done).length,
+  };
+  return `
+    <div class="today-summary">
+      <div class="stat-card" onclick="window.__gotoTab('school')"><div class="n">${banglaDigits(pending.school)}</div><div class="l">স্কুল রিমাইন্ডার বাকি</div></div>
+      <div class="stat-card" onclick="window.__gotoTab('shopping')"><div class="n">${banglaDigits(pending.shopping)}</div><div class="l">বাজারের আইটেম বাকি</div></div>
+      <div class="stat-card" onclick="window.__gotoTab('youtube')"><div class="n">${banglaDigits(pending.youtube)}</div><div class="l">ইউটিউব কাজ বাকি</div></div>
+      <div class="stat-card" onclick="window.__gotoTab('goals')"><div class="n">${banglaDigits(pending.goals)}</div><div class="l">স্বল্পমেয়াদি লক্ষ্য বাকি</div></div>
+    </div>
+    <div class="section-title">তারিখ অনুযায়ী কাজ</div>
+    <div class="card">
+      ${renderDatedList()}
+    </div>
+    <div class="add-row">
+      <input id="add-dated-text" type="text" placeholder="কী কাজ...">
+      <input id="add-dated-date" type="date" style="flex:0 0 130px;">
+      <button class="add-btn" onclick="window.__addDated()">+</button>
+    </div>
+    <div style="font-size:14px;color:var(--ink-soft);margin-top:6px;">এটা শুধু মনে করিয়ে দেখাবে, নিজে থেকে বাজবে না — সময়ে বাজার জন্য ফোনের Clock/Alarm অ্যাপ ব্যবহার করুন।</div>
+
+    <div class="section-title">আজকের করণীয়</div>
+    <div class="card">
+      ${renderSimpleList(state.todayTasks, {listKey:'todayTasks', emptyText:'আজকের জন্য কোনো কাজ যোগ করা হয়নি'})}
+    </div>
+    ${renderAddRow('todayTasks','add-today','আজ কী করতে হবে...')}
+    <div class="section-title">ব্যাকআপ</div>
+    <div class="card" style="padding:14px 12px;">
+      <div style="font-size:15px;color:var(--ink-soft);margin-bottom:10px;">সব ডেটা এই ফোনের ব্রাউজারেই থাকে। ব্রাউজারের ডেটা মুছে গেলে হারিয়ে যাবে — তাই মাঝেমধ্যে একটা ব্যাকআপ ফাইল নামিয়ে রাখুন।</div>
+      <div style="display:flex; gap:8px;">
+        <button class="add-btn" style="font-size:16px;padding:10px 16px;" onclick="window.__exportBackup()">ব্যাকআপ ডাউনলোড</button>
+        <button class="add-btn" style="font-size:16px;padding:10px 16px;background:var(--ochre);" onclick="document.getElementById('restore-file').click()">ব্যাকআপ থেকে আনুন</button>
+        <input type="file" id="restore-file" accept="application/json" style="display:none" onchange="window.__importBackup(this.files[0])">
+      </div>
+    </div>
+  `;
+}
+
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  const stamp = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  a.href = url;
+  a.download = 'fieldlog-backup-'+stamp+'.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function importBackup(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    try{
+      const parsed = JSON.parse(e.target.result);
+      state = Object.assign(defaultState(), parsed);
+      scheduleSave();
+      render();
+    }catch(err){
+      alert('ফাইলটি পড়া যায়নি — সঠিক ব্যাকআপ ফাইল কিনা দেখুন।');
+    }
+  };
+  reader.readAsText(file);
+}
+window.__exportBackup = exportBackup;
+window.__importBackup = importBackup;
+window.__gotoTab = setTab;
+
+function renderSchool(){
+  return `
+    <div class="section-title">রুটিন ক্লাস (৫টি)</div>
+    <div class="card">
+      ${state.routine.map((r,i)=>`
+        <div class="routine-row">
+          <div class="routine-num">${banglaDigits(i+1)}</div>
+          <input type="text" placeholder="বিষয় / ক্লাস" value="${escapeHtml(r.subject)}" onchange="window.__routine(${i}, this.value)">
+        </div>
+      `).join('')}
+    </div>
+    <div class="section-title">জরুরি রিমাইন্ডার (মিটিং, প্রিন্সিপাল স্যারের নোট)</div>
+    <div class="card">
+      ${renderSimpleList(state.schoolReminders, {listKey:'schoolReminders', emptyText:'কোনো জরুরি রিমাইন্ডার নেই'})}
+    </div>
+    ${renderAddRow('schoolReminders','add-school','যেমন: প্রিন্সিপাল স্যারের মিটিং...')}
+  `;
+}
+window.__routine = (i,val)=>{ state.routine[i].subject = val; scheduleSave(); };
+
+function renderShopping(){
+  return `
+    <div class="section-title">বাজারের লিস্ট</div>
+    <div class="card">
+      ${renderSimpleList(state.shopping, {listKey:'shopping', emptyText:'লিস্ট খালি আছে'})}
+    </div>
+    ${renderAddRow('shopping','add-shop','যা কিনতে হবে...')}
+  `;
+}
+
+function renderHealth(){
+  return `
+    <div class="section-title">ধ্যান লগ</div>
+    <div class="card">
+      ${renderSimpleList(state.meditation, {listKey:'meditation', emptyText:'এখনও কোনো এন্ট্রি নেই'})}
+    </div>
+    ${renderAddRow('meditation','add-med','যেমন: ২০ মিনিট সকালে...')}
+    <div class="section-title">ব্যায়াম লগ</div>
+    <div class="card">
+      ${renderSimpleList(state.exercise, {listKey:'exercise', emptyText:'এখনও কোনো এন্ট্রি নেই'})}
+    </div>
+    ${renderAddRow('exercise','add-ex','যেমন: ৩০ মিনিট হাঁটা...')}
+  `;
+}
+
+function renderYoutube(){
+  const chan = state.activeChannel;
+  return `
+    <div class="chan-tabs">
+      ${CHANNELS.map(c=>`<div class="chan-pill ${c===chan?'active':''}" onclick="window.__setChannel('${c}')">${c}</div>`).join('')}
+    </div>
+    <div class="card">
+      ${renderSimpleList(state.youtube[chan], {listKey:'youtube.'+chan, emptyText:'কোনো কাজ যোগ করা হয়নি'})}
+    </div>
+    ${renderAddRow('youtube.'+chan,'add-yt','স্ক্রিপ্ট / শুটিং / এডিট / আপলোড...')}
+  `;
+}
+window.__setChannel = (c)=>{ state.activeChannel=c; render(); };
+
+function renderNotes(){
+  return `
+    <div class="section-title">কুইক নোট</div>
+    <div class="card">
+      ${renderSimpleList(state.notes, {listKey:'notes', emptyText:'কোনো নোট নেই'})}
+    </div>
+    ${renderAddRow('notes','add-note','দ্রুত লিখে রাখুন...')}
+    <div class="section-title">সৃজনশীল আইডিয়া বক্স</div>
+    <div class="card">
+      ${renderSimpleList(state.ideas, {listKey:'ideas', emptyText:'কোনো আইডিয়া জমা নেই'})}
+    </div>
+    ${renderAddRow('ideas','add-idea','নতুন আইডিয়া...')}
+  `;
+}
+
+function renderGoals(){
+  const isShort = state.activeGoalTab==='short';
+  const list = isShort ? state.goalsShort : state.goalsLong;
+  const key = isShort ? 'goalsShort' : 'goalsLong';
+  return `
+    <div class="goal-tabs">
+      <div class="goal-pill ${isShort?'active':''}" onclick="window.__setGoalTab('short')">স্বল্পমেয়াদি</div>
+      <div class="goal-pill ${!isShort?'active':''}" onclick="window.__setGoalTab('long')">দীর্ঘমেয়াদি</div>
+    </div>
+    <div class="card">
+      ${renderSimpleList(list, {listKey:key, emptyText:'কোনো লক্ষ্য যোগ করা হয়নি'})}
+    </div>
+    ${renderAddRow(key,'add-goal','নতুন লক্ষ্য...')}
+  `;
+}
+window.__setGoalTab = (t)=>{ state.activeGoalTab=t; render(); };
+
+const RENDERERS = {
+  today: renderToday, school: renderSchool, shopping: renderShopping,
+  health: renderHealth, youtube: renderYoutube, notes: renderNotes, goals: renderGoals
+};
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <header class="topbar">
+      <div class="brand">
+        <h1>ফিল্ড লগ</h1>
+        <div class="date">${todayLabel()}</div>
+      </div>
+      <div class="subtitle">আজকের কাজ, এক নজরে</div>
+      <nav class="tabs">
+        ${TABS.map(t=>`<button class="tab-btn ${t.id===state.activeTab?'active':''}" onclick="window.__gotoTab('${t.id}')">${t.label}</button>`).join('')}
+      </nav>
+    </header>
+    <main>${RENDERERS[state.activeTab]()}</main>
+    <div class="save-indicator" id="save-ind"></div>
+  `;
+}
+
+loadState();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>

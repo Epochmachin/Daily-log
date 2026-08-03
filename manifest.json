@@ -1,0 +1,16 @@
+{
+  "name": "ফিল্ড লগ — দৈনন্দিন খাতা",
+  "short_name": "ফিল্ড লগ",
+  "description": "দৈনন্দিন কাজ, স্কুল রুটিন, বাজার, স্বাস্থ্য, ইউটিউব ও লক্ষ্য এক জায়গায়",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E7DEC4",
+  "theme_color": "#4C5D3A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
